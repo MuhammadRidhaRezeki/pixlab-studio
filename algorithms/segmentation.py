@@ -293,57 +293,6 @@ def _grabcut_seg(image: np.ndarray, params: dict[str, Any]) -> ProcessResult:
 def register_segmentation() -> None:
     registry.register(
         AlgorithmSpec(
-            id="p9_otsu",
-            name="Otsu's Thresholding",
-            pertemuan=9,
-            category="Segmentation",
-            description="Menemukan nilai ambang global optimal secara otomatis dengan memaksimalkan variansi antar-kelas.",
-            func=_otsu_seg,
-            params=[ParamSpec("invert", "Invert (Objek <= T)", "bool", False)],
-            default_sample="assets/images2.jpg",
-            source_file="pertemuan9.py & 1.py",
-            learning=LearningInfo(
-                pengertian="Metode Otsu menghitung satu nilai threshold optimal secara otomatis berdasarkan histogram keabuan citra.",
-                tujuan="Memisahkan objek dan latar belakang pada citra bimodal tanpa menebak angka threshold secara manual.",
-                cara_kerja="Mengevaluasi semua kemungkinan ambang t in [0..255] dan memilih t yang memaksimalkan variansi antar-kelas (between-class variance).",
-                rumus="sigma_B^2(t) = w0(t) * w1(t) * (mu0(t) - mu1(t))^2",
-                langkah=["Ubah citra ke grayscale.", "Hitung threshold optimal dengan threshold_otsu().", "Bentuk citra biner dan tampilkan posisi T di histogram."],
-                contoh_input="assets/images2.jpg.",
-                hasil_output="Citra biner hitam-putih serta nilai threshold optimal T.",
-                analisis_perbedaan="Sangat efektif saat pencahayaan merata; kurang optimal jika terdapat bayangan kuat.",
-            ),
-        )
-    )
-
-    registry.register(
-        AlgorithmSpec(
-            id="p9_renyi",
-            name="Renyi Entropy Thresholding",
-            pertemuan=9,
-            category="Segmentation",
-            description="Menentukan ambang global optimal dengan memaksimalkan jumlah entropi Rényi orde alpha pada dua kelas.",
-            func=_renyi_seg,
-            params=[
-                ParamSpec("alpha", "Parameter Alpha (a != 1)", "float", 3.0, 0.2, 8.0, 0.2),
-                ParamSpec("invert", "Invert (Objek <= T)", "bool", False),
-            ],
-            default_sample="assets/images2.jpg",
-            source_file="pertemuan9.py",
-            learning=LearningInfo(
-                pengertian="Segmentasi berbasis teori informasi yang memaksimalkan entropi Rényi orde alpha dari distribusi probabilitas latar dan objek.",
-                tujuan="Menghasilkan ambang batas lebih fleksibel untuk citra dengan histogram tidak simetris.",
-                cara_kerja="Menghitung PDF histogram, membagi kelas pada tiap t=1..254, menghitung H1(alpha)+H2(alpha), lalu memilih t dengan entropi maksimum.",
-                rumus="H_a = (1 / (1 - a)) * ln(sum(p_i^a)),   T* = argmax_t (H1(t) + H2(t))",
-                langkah=["Hitung PDF 256 bin.", "Evaluasi entropi Rényi dua kelas untuk t=1..254.", "Pilih threshold dengan total entropi tertinggi."],
-                contoh_input="assets/images2.jpg dengan alpha = 3.0.",
-                hasil_output="Citra biner hasil segmentasi Rényi.",
-                analisis_perbedaan="Mengubah parameter alpha menggeser sensitivitas terhadap puncak histogram dibanding ekor distribusi.",
-            ),
-        )
-    )
-
-    registry.register(
-        AlgorithmSpec(
             id="p9_otsu_vs_renyi",
             name="Perbandingan Otsu vs Renyi Entropy",
             pertemuan=9,

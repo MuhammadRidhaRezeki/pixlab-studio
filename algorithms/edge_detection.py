@@ -139,81 +139,6 @@ def _directional_edges(image: np.ndarray, params: dict[str, Any]) -> ProcessResu
 def register_edge_detection() -> None:
     registry.register(
         AlgorithmSpec(
-            id="p4_canny",
-            name="Canny Edge Detection",
-            pertemuan=4,
-            category="Edge Detection",
-            description="Deteksi tepi multi-tahap (Gaussian smoothing, gradien, non-maximum suppression, dan hysteresis thresholding).",
-            func=_canny_edge,
-            params=[
-                ParamSpec("threshold1", "Threshold Bawah (T1)", "int", 100, 0, 500, 5),
-                ParamSpec("threshold2", "Threshold Atas (T2)", "int", 250, 10, 800, 5),
-            ],
-            default_sample="assets/images.jpg",
-            source_file="pertemuan4.py",
-            learning=LearningInfo(
-                pengertian="Algoritma Canny adalah detektor tepi optimal multi-tahap untuk menghasilkan tepi tipis selebar 1 piksel.",
-                tujuan="Mengekstrak batas kontur objek secara presisi dengan tingkat noise rendah.",
-                cara_kerja="Menghaluskan citra, menghitung gradien, menipiskan tepi (NMS), lalu menyambung tepi lemah yang terhubung tepi kuat (hysteresis).",
-                rumus="G = sqrt(Gx^2 + Gy^2),   T_low <= G <= T_high (Hysteresis)",
-                langkah=["Tentukan T1 dan T2.", "Jalankan cv2.Canny().", "Amati sensitivitas detail tepi terhadap T1 dan T2."],
-                contoh_input="Citra RGB/Grayscale dengan T1=100, T2=250 (atau 700 sesuai eksperimen).",
-                hasil_output="Citra biner tepi tipis berwarna putih di atas latar hitam.",
-                analisis_perbedaan="Nilai T1/T2 makin tinggi menyisakan hanya tepi paling kontras; nilai kecil menampilkan tekstur halus.",
-            ),
-        )
-    )
-
-    registry.register(
-        AlgorithmSpec(
-            id="p6_sobel",
-            name="Sobel Edge Filter",
-            pertemuan=6,
-            category="Edge Detection",
-            description="Mendeteksi tepi menggunakan kernel gradien Sobel 3x3 berbobot 2 pada piksel tengah.",
-            func=_sobel_filter,
-            params=[],
-            default_sample="assets/images.jpg",
-            source_file="pertemuan6.py",
-            learning=LearningInfo(
-                pengertian="Operator Sobel menghitung aproksimasi turunan pertama citra dengan bobot lebih besar di tengah kernel untuk meredam noise.",
-                tujuan="Menonjolkan perubahan intensitas tajam pada batas objek secara horizontal dan vertikal.",
-                cara_kerja="Mengkonvolusi citra grayscale dengan kernel Gx dan Gy lalu menghitung magnitudo gradien.",
-                rumus="G = sqrt(Gx^2 + Gy^2),  Gx=[[-1,0,1],[-2,0,2],[-1,0,1]]",
-                langkah=["Konversi ke grayscale.", "Hitung gradien Sobel dengan skimage.filters.sobel.", "Normalisasi hasil ke 0-255."],
-                contoh_input="assets/images.jpg.",
-                hasil_output="Peta intensitas gradien tepi grayscale.",
-                analisis_perbedaan="Lebih tahan terhadap noise ringan dibanding Prewitt karena bobot tengah bernilai 2.",
-            ),
-        )
-    )
-
-    registry.register(
-        AlgorithmSpec(
-            id="p6_prewitt",
-            name="Prewitt Edge Filter",
-            pertemuan=6,
-            category="Edge Detection",
-            description="Mendeteksi tepi menggunakan kernel gradien Prewitt 3x3 berbobot seragam.",
-            func=_prewitt_filter,
-            params=[],
-            default_sample="assets/images.jpg",
-            source_file="pertemuan6.py",
-            learning=LearningInfo(
-                pengertian="Operator Prewitt adalah detektor tepi turunan pertama dengan bobot seragam (-1, 0, +1).",
-                tujuan="Mengidentifikasi tepi horizontal dan vertikal dengan komputasi sederhana.",
-                cara_kerja="Konvolusi kernel Prewitt horizontal dan vertikal diikuti penghitungan magnitudo.",
-                rumus="G = sqrt(Gx^2 + Gy^2),  Gx=[[-1,0,1],[-1,0,1],[-1,0,1]]",
-                langkah=["Konversi ke grayscale.", "Terapkan skimage.filters.prewitt.", "Visualisasikan peta magnitudo."],
-                contoh_input="assets/images.jpg.",
-                hasil_output="Citra gradien tepi Prewitt.",
-                analisis_perbedaan="Respon tepi diagonal sedikit berbeda dan lebih sensitif terhadap noise dibanding Sobel.",
-            ),
-        )
-    )
-
-    registry.register(
-        AlgorithmSpec(
             id="p6_sobel_prewitt",
             name="Perbandingan Sobel vs Prewitt",
             pertemuan=6,
@@ -232,43 +157,6 @@ def register_edge_detection() -> None:
                 contoh_input="assets/images.jpg.",
                 hasil_output="Grid 3 panel (Original, Sobel, Prewitt).",
                 analisis_perbedaan="Sobel sedikit lebih menekankan tepi utama dengan peredaman noise lebih baik.",
-            ),
-        )
-    )
-
-    registry.register(
-        AlgorithmSpec(
-            id="ch4_directional_edges",
-            name="Sobel & Prewitt Directional (H / V)",
-            pertemuan=6,
-            category="Edge Detection",
-            description="Mendeteksi tepi terarah secara terpisah pada arah horizontal (sobel_h/prewitt_h) dan vertikal (sobel_v/prewitt_v).",
-            func=_directional_edges,
-            params=[
-                ParamSpec("operator", "Operator Gradien", "choice", "Sobel", choices=["Sobel", "Prewitt"]),
-                ParamSpec(
-                    "direction",
-                    "Arah Tepi",
-                    "choice",
-                    "Bandingkan H & V",
-                    choices=["Bandingkan H & V", "Horizontal (Gx / H)", "Vertikal (Gy / V)"],
-                ),
-            ],
-            default_sample="assets/images.jpg",
-            source_file="ModulUtama.pdf (Ch. 4.7.2-4.7.3 Prewitt & Sobel H/V)",
-            learning=LearningInfo(
-                pengertian="Deteksi tepi directional memisahkan komponen gradien horizontal dan vertikal untuk menganalisis orientasi garis pada citra.",
-                tujuan="Mengisolasi tepi mendatar (horizontal) atau tegak (vertikal) secara spesifik.",
-                cara_kerja="Menggunakan skimage.filters.sobel_h / sobel_v atau prewitt_h / prewitt_v, lalu menormalisasi nilai absolutnya ke 0-255.",
-                rumus="G_h = I * K_h,   G_v = I * K_v",
-                langkah=[
-                    "Pilih operator (Sobel atau Prewitt) dan arah (Horizontal, Vertikal, atau keduanya).",
-                    "Hitung konvolusi gradien searah pada citra grayscale.",
-                    "Visualisasikan magnitudo absolutnya.",
-                ],
-                contoh_input="assets/images.jpg dengan mode Bandingkan H & V.",
-                hasil_output="Peta tepi horizontal, vertikal, atau grid perbandingan 3 panel.",
-                analisis_perbedaan="Filter horizontal hanya merespons perubahan intensitas vertikal (garis mendatar), sedangkan filter vertikal merespons garis tegak.",
             ),
         )
     )

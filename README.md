@@ -5,14 +5,14 @@
 ### Digital Image Processing Toolkit
 
 Aplikasi desktop pengolahan citra digital berbasis **Python + CustomTkinter** —
-**70 operasi** dalam **9 kategori**, lengkap dengan mode pembelajaran, pipeline builder, dan riwayat berbasis SQLite.
+**38 operasi** dalam **9 kategori**, lengkap dengan mode pembelajaran, pipeline builder, dan riwayat berbasis SQLite.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![CustomTkinter](https://img.shields.io/badge/GUI-CustomTkinter-1F6FEB)
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.8%2B-5C3EE8?logo=opencv&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-1.24%2B-013243?logo=numpy&logoColor=white)
 ![scikit-image](https://img.shields.io/badge/scikit--image-0.21%2B-F7931E)
-![Operations](https://img.shields.io/badge/Operations-70-success)
+![Operations](https://img.shields.io/badge/Operations-38-success)
 ![Categories](https://img.shields.io/badge/Categories-9-blue)
 
 </div>
@@ -25,7 +25,7 @@ Aplikasi desktop pengolahan citra digital berbasis **Python + CustomTkinter** �
 
 ## ✨ Fitur Utama
 
-- **🏠 Dashboard** — Ringkasan 70 operasi, 9 kategori, riwayat pemrosesan terbaru, *Quick Access*, dan status ketersediaan library Python.
+- **🏠 Dashboard** — Ringkasan 38 operasi, 9 kategori, riwayat pemrosesan terbaru, *Quick Access*, dan status ketersediaan library Python.
 - **🧭 Navigasi Berbasis Kategori** — Jelajahi operasi per kategori lewat sidebar, atau buka halaman *All Operations*.
 - **🖼️ Image Workspace** — Mode tampilan *Side-by-Side*, *Processed Only*, dan *Before/After Split Slider*; Zoom In/Out/Fit; Undo/Redo; Reset; klik langsung pada citra untuk memilih *seed* Region Growing; *Live Preview* berbasis *worker thread* agar GUI tetap responsif.
 - **📊 Image Analysis** — Histogram RGB & Grayscale, statistik piksel (mean, standar deviasi, min, max, median), cuplikan matriks piksel 8×8, dan Export Histogram ke PNG.
@@ -36,17 +36,17 @@ Aplikasi desktop pengolahan citra digital berbasis **Python + CustomTkinter** �
 
 ## 🗂️ Kategori Operasi
 
-| # | Kategori | Contoh Operasi |
-|---|----------|----------------|
-| 1 | Image Fundamentals | Grayscale & Histogram 256-Level, DICOM Medical Image Reader |
-| 2 | Spatial Filtering | Konvolusi dan filter kernel spasial |
-| 3 | Geometric Transformation | Zoom, Scaling, Rotation, Translation, Shearing, Normalisasi RGB |
-| 4 | Edge Detection | Canny, Sobel, Prewitt |
-| 5 | Morphology | Erosion, Dilation, Opening, Closing, Gradient, Top Hat, Black Hat (grayscale & biner) |
-| 6 | Point Processing | Negative, Brightness, Power-Law / Gamma Correction |
-| 7 | Frequency Domain (FFT) | FFT Spectrum, Inverse FFT, ILPF, BLPF, GLPF, IHPF, BHPF, GHPF |
-| 8 | Segmentation | Otsu, Renyi Entropy, Adaptive Thresholding, Region Growing, Watershed, K-Means, GrabCut |
-| 9 | Object Detection & Region Analysis | Labeling & Bounding Box, Hough Line/Circle, Coin Counting, Character Segmentation |
+| # | Kategori | Operasi |
+|---|----------|---------|
+| 1 | Image Fundamentals | Grayscale & Histogram 256-Level |
+| 2 | Spatial Filtering | Mean, Median, Max, Min Filter |
+| 3 | Geometric Transformation | Zooming, Scaling, Rotation, Translation, Shearing, Normalisasi RGB |
+| 4 | Edge Detection | Perbandingan Sobel vs Prewitt |
+| 5 | Morphology | 7 Morfologi Grayscale & 5 Morfologi Biner |
+| 6 | Point Processing | Inverse, Brightness, Gamma Correction, Perbandingan Point Processing |
+| 7 | Frequency Domain (FFT) | Perbandingan Semua LPF & Perbandingan Semua HPF |
+| 8 | Segmentation | Otsu vs Renyi, Adaptive, Region Growing, Watershed, K-Means, GrabCut |
+| 9 | Object Detection & Region Analysis | Pemisahan Karakter Figure 4.9(a), Klasifikasi Ukuran Koin (Pertemuan 14) |
 
 Daftar lengkap beserta parameter dan rumus setiap algoritma: **[DAFTAR_ALGORITMA.md](DAFTAR_ALGORITMA.md)**
 

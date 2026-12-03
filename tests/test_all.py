@@ -25,18 +25,21 @@ class TestImageProcessingLab(unittest.TestCase):
         register_all_algorithms()
         cls.sample_doc = load_image("assets/images.jpg")
 
-    def test_pertemuan_mapping_rules(self) -> None:
-        # Pertemuan 1 harus berisi Histogram & DICOM dari folder pertemuan2
-        p1_ids = {s.id for s in registry.by_pertemuan(1)}
-        self.assertIn("p1_grayscale_histogram", p1_ids)
-        self.assertIn("p1_dicom_reader", p1_ids)
-
-        # Pertemuan 2 tidak memiliki Basic Python Math
-        self.assertEqual(len(registry.by_pertemuan(2)), 0)
-
-        # Semua pertemuan 3..14 aktif memiliki minimal 1 algoritma
-        for p in range(3, 15):
-            self.assertGreater(len(registry.by_pertemuan(p)), 0, f"Pertemuan {p} kosong!")
+    def test_category_operation_counts(self) -> None:
+        expected = {
+            "Image Fundamentals": 1,
+            "Spatial Filtering": 4,
+            "Geometric Transformation": 6,
+            "Edge Detection": 1,
+            "Morphology": 12,
+            "Point Processing": 4,
+            "Frequency Domain (FFT)": 2,
+            "Segmentation": 6,
+            "Object Detection & Region Analysis": 2,
+        }
+        self.assertEqual(len(registry.categories()), 9)
+        for cat, count in expected.items():
+            self.assertEqual(len(registry.by_category(cat)), count, f"Jumlah operasi kategori {cat} tidak sesuai")
 
     def test_dicom_loader(self) -> None:
         doc = load_image("ct-lung-screening-nlst-instance.dcm")
@@ -45,7 +48,7 @@ class TestImageProcessingLab(unittest.TestCase):
         self.assertIn("Modality", doc.dicom_metadata)
 
     def test_all_registered_algorithms_execute_cleanly(self) -> None:
-        self.assertEqual(len(registry.all()), 70)
+        self.assertEqual(len(registry.all()), 38)
         self.assertEqual(len(registry.categories()), 9)
         proc = ImageProcessor()
         proc.set_document(self.sample_doc)
@@ -71,7 +74,7 @@ class TestImageProcessingLab(unittest.TestCase):
     def test_pipeline_execution_and_json_roundtrip(self) -> None:
         pm = PipelineManager()
         pm.add_step("p7_brightness", {"delta": 20})
-        pm.add_step("p4_canny", {"threshold1": 80, "threshold2": 180})
+        pm.add_step("ch4_median_filter", {"kernel_size": 5})
         pm.add_step("p11_binary_dilation", {"threshold": 100, "kernel_size": 3, "iterations": 1})
 
         final_img, trace = pm.run(self.sample_doc.original)

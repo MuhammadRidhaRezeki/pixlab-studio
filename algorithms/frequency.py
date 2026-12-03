@@ -136,62 +136,8 @@ def _bandpass_filter(image: np.ndarray, params: dict[str, Any]) -> ProcessResult
 
 
 def register_frequency() -> None:
-    registry.register(
-        AlgorithmSpec(
-            id="p8_fft_spectrum",
-            name="2D FFT & Magnitude Spectrum",
-            pertemuan=8,
-            category="Frequency Domain (FFT)",
-            description="Mengubah citra ke domain frekuensi menggunakan scipy.fft.fft2 dan menampilkan spektrum magnitudo logaritmik.",
-            func=_fft_spectrum,
-            params=[],
-            default_sample="assets/images.jpg",
-            source_file="pertemuan8.py",
-            learning=LearningInfo(
-                pengertian="Fast Fourier Transform 2D mendekomposisi citra spasial menjadi komponen frekuensi sinus dan kosinus.",
-                tujuan="Menganalisis distribusi energi frekuensi rendah (area halus) dan frekuensi tinggi (tepi/noise).",
-                cara_kerja="Menghitung fft2, menggeser frekuensi nol ke tengah dengan fftshift, lalu menerapkan skala log 20*log(|F|+1).",
-                rumus="M(u, v) = 20 * log(|F_shift(u, v)| + 1)",
-                langkah=["Konversi ke grayscale float32.", "Hitung fft.fft2 dan fft.fftshift.", "Hitung magnitudo skala logaritmik."],
-                contoh_input="assets/images.jpg.",
-                hasil_output="Citra spektrum frekuensi dengan titik paling terang di pusat (komponen DC).",
-                analisis_perbedaan="Titik terang di pusat mewakili rata-rata intensitas; pola garis di luar pusat mewakili orientasi tepi pada citra.",
-            ),
-        )
-    )
-
-    registry.register(
-        AlgorithmSpec(
-            id="p8_ifft",
-            name="Inverse FFT Reconstruction (IFFT)",
-            pertemuan=8,
-            category="Frequency Domain (FFT)",
-            description="Mengembalikan spektrum frekuensi FFT 2D ke domain spasial menggunakan ifftshift dan ifft2.",
-            func=_ifft_reconstruct,
-            params=[],
-            default_sample="assets/images.jpg",
-            source_file="pertemuan8.py",
-            learning=LearningInfo(
-                pengertian="Inverse FFT adalah transformasi balik dari domain frekuensi kembali ke domain spasial.",
-                tujuan="Memverifikasi sifat invertibel Transformasi Fourier 2D tanpa kehilangan informasi.",
-                cara_kerja="Menerapkan fft2 -> fftshift -> ifftshift -> ifft2 lalu mengambil nilai absolutnya.",
-                rumus="f(x, y) = |IFFT2(ifftshift(F_shift(u, v)))|",
-                langkah=["Lakukan Forward FFT2.", "Kembalikan kuadran dengan ifftshift.", "Rekonstruksi citra dengan ifft2 dan hitung MSE."],
-                contoh_input="assets/images.jpg.",
-                hasil_output="Citra spasial identik dengan citra asli (MSE mendekati 0).",
-                analisis_perbedaan="Kesalahan rekonstruksi mendekati nol karena belum ada mask filter yang memotong spektrum.",
-            ),
-        )
-    )
-
     freq_specs = [
-        ("p8_ilpf", "Ideal Low-Pass Filter (ILPF)", "lpf", "ideal", "Meloloskan seluruh frekuensi dengan jarak D(u,v) <= D0 dan memotong tajam di atasnya.", "H(u,v) = 1 jika D <= D0, 0 selainnya", False),
-        ("p8_blpf", "Butterworth Low-Pass Filter (BLPF)", "lpf", "butterworth", "Filter low-pass dengan transisi halus terkontrol orde n untuk mengurangi efek ringing.", "H(u,v) = 1 / (1 + (D / D0)^(2n))", True),
-        ("p8_glpf", "Gaussian Low-Pass Filter (GLPF)", "lpf", "gaussian", "Filter low-pass berbentuk kurva Gaussian tanpa efek ringing sama sekali.", "H(u,v) = exp(-D^2 / (2 * D0^2))", False),
         ("p8_lpf_compare", "Perbandingan Semua Low-Pass Filter", "lpf", "compare", "Membandingkan ILPF, BLPF, dan GLPF secara berdampingan pada D0 yang sama.", "ILPF vs BLPF vs GLPF", True),
-        ("p8_ihpf", "Ideal High-Pass Filter (IHPF)", "hpf", "ideal", "Menahan frekuensi rendah (D <= D0) dan meloloskan detail tepi frekuensi tinggi.", "H_IHPF = 1 - H_ILPF", False),
-        ("p8_bhpf", "Butterworth High-Pass Filter (BHPF)", "hpf", "butterworth", "Filter high-pass halus dengan orde n untuk penajaman tepi minim ringing.", "H_BHPF = 1 - H_BLPF", True),
-        ("p8_ghpf", "Gaussian High-Pass Filter (GHPF)", "hpf", "gaussian", "Filter high-pass Gaussian murni tanpa artefak ringing.", "H_GHPF = 1 - H_GLPF", False),
         ("p8_hpf_compare", "Perbandingan Semua High-Pass Filter", "hpf", "compare", "Membandingkan IHPF, BHPF, dan GHPF secara berdampingan pada D0 yang sama.", "IHPF vs BHPF vs GHPF", True),
     ]
 
@@ -222,36 +168,3 @@ def register_frequency() -> None:
                 ),
             )
         )
-
-    registry.register(
-        AlgorithmSpec(
-            id="ch6_bandpass_filter",
-            name="Bandpass Filter (IBPF / BBPF / GBPF)",
-            pertemuan=8,
-            category="Frequency Domain (FFT)",
-            description="Meloloskan hanya pita frekuensi menengah antara radius D_low dan D_high serta meredam frekuensi sangat rendah maupun sangat tinggi.",
-            func=_bandpass_filter,
-            params=[
-                ParamSpec("filter_type", "Tipe Filter", "choice", "Gaussian", choices=["Ideal", "Butterworth", "Gaussian"]),
-                ParamSpec("d_low", "Cut-off Dalam (D_low)", "float", 10.0, 1.0, 100.0, 1.0),
-                ParamSpec("d_high", "Cut-off Luar (D_high)", "float", 45.0, 5.0, 180.0, 1.0),
-                ParamSpec("order", "Orde Butterworth (n)", "int", 2, 1, 8, 1),
-            ],
-            default_sample="assets/images.jpg",
-            source_file="ModulUtama.pdf (Ch. 6.5.7 Bandpass Filters)",
-            learning=LearningInfo(
-                pengertian="Bandpass Filter adalah kombinasi High-Pass Filter (D_low) dan Low-Pass Filter (D_high) pada domain frekuensi.",
-                tujuan="Mengekstrak struktur/tepi berukuran menengah sekaligus menghilangkan perubahan pencahayaan lambat dan noise frekuensi tinggi.",
-                cara_kerja="Membangun mask H_BP = H_LPF(D_high) * (1 - H_LPF(D_low)), mengalikannya dengan spektrum FFT, lalu mengembalikannya via IFFT2.",
-                rumus="H_BP(u, v) = H_LPF(u, v; D_high) * (1 - H_LPF(u, v; D_low))",
-                langkah=[
-                    "Hitung FFT2 dan fftshift citra grayscale.",
-                    "Bangun mask LPF luar (D_high) dan HPF dalam (D_low).",
-                    "Kalikan spektrum dengan mask gabungan lalu lakukan IFFT2.",
-                ],
-                contoh_input="assets/images.jpg dengan D_low=10, D_high=45.",
-                hasil_output="Citra yang hanya mempertahankan detail tepi dan tekstur pada pita frekuensi pilihan.",
-                analisis_perbedaan="Menghilangkan komponen DC (latar rata) sekaligus meredam bintik noise halus frekuensi tinggi.",
-            ),
-        )
-    )

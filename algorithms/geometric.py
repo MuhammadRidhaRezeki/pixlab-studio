@@ -204,33 +204,6 @@ def register_geometric() -> None:
 
     registry.register(
         AlgorithmSpec(
-            id="p3_dual_scale",
-            name="Dual Scale Comparison (CUBIC vs AREA)",
-            pertemuan=3,
-            category="Geometric Transformation",
-            description="Membandingkan citra asli, hasil zoom (INTER_CUBIC), dan hasil pengecilan (INTER_AREA) secara bersamaan.",
-            func=_dual_scale,
-            params=[
-                ParamSpec("scale_1", "Scale Factor 1 (Zoom)", "float", 1.5, 1.0, 3.0, 0.1),
-                ParamSpec("scale_2", "Scale Factor 2 (Shrink)", "float", 0.5, 0.1, 1.0, 0.05),
-            ],
-            default_sample="assets/images.jpg",
-            source_file="pertemuan3.py",
-            learning=LearningInfo(
-                pengertian="Eksperimen perbandingan dua faktor penskalaan sekaligus sesuai praktikum Pertemuan 3.",
-                tujuan="Melihat perbandingan visual dan dimensi antara upscaling (CUBIC) dan downscaling (AREA).",
-                cara_kerja="Menghitung dua versi resize dengan metode interpolasi masing-masing lalu menggabungkannya dalam satu tampilan.",
-                rumus="I_1 = resize(I, s_1, CUBIC);  I_2 = resize(I, s_2, AREA)",
-                langkah=["Tentukan scale_1 dan scale_2.", "Lakukan kedua resize.", "Susun Original, Zoomed, dan Scaled berdampingan."],
-                contoh_input="assets/images.jpg dengan s1=1.5, s2=0.5.",
-                hasil_output="Grid 3 panel perbandingan dimensi dan ketajaman.",
-                analisis_perbedaan="Memperlihatkan perubahan rasio dimensi dan perbedaan karakter interpolasi CUBIC vs AREA.",
-            ),
-        )
-    )
-
-    registry.register(
-        AlgorithmSpec(
             id="p3_rotate",
             name="Image Rotation (Rotasi)",
             pertemuan=3,
