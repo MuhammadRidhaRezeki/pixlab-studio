@@ -19,7 +19,7 @@ from ui.pages.pipeline_page import PipelinePage
 from ui.pages.settings_about_page import AboutPage, SettingsPage
 from ui.pages.workspace_page import WorkspacePage
 from ui.sidebar import Sidebar
-from ui.theme import COLORS
+from ui.theme import COLORS, FONTS
 
 
 class ImageProcessingLabApp(ctk.CTk):
@@ -33,8 +33,8 @@ class ImageProcessingLabApp(ctk.CTk):
         ctk.set_default_color_theme("blue")
 
         self.title("PixLab Studio — Digital Image Processing Toolkit")
-        self.geometry("1360x820")
-        self.minsize(1100, 680)
+        self.geometry("1380x840")
+        self.minsize(1120, 700)
         self.configure(fg_color=COLORS["bg_app"])
 
         app_dir = Path(__file__).resolve().parent.parent
@@ -45,8 +45,8 @@ class ImageProcessingLabApp(ctk.CTk):
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
-        self.sidebar = Sidebar(self, on_navigate=self.navigate)
-        self.sidebar.grid(row=0, column=0, sticky="nsew")
+        self.sidebar = Sidebar(self, on_navigate=self.navigate, on_theme_toggle=self.apply_theme)
+        self.sidebar.grid(row=0, column=0, rowspan=2, sticky="nsew")
 
         self.content = ctk.CTkFrame(self, fg_color=COLORS["bg_app"], corner_radius=0)
         self.content.grid(row=0, column=1, sticky="nsew")
@@ -67,7 +67,50 @@ class ImageProcessingLabApp(ctk.CTk):
         for page in self.pages.values():
             page.grid(row=0, column=0, sticky="nsew")
 
+        # Global bottom status strip
+        self.status_bar = ctk.CTkFrame(
+            self,
+            height=26,
+            fg_color=COLORS["bg_sidebar"],
+            border_width=1,
+            border_color=COLORS["border"],
+            corner_radius=0,
+        )
+        self.status_bar.grid(row=1, column=1, sticky="ew")
+        self.status_bar.grid_propagate(False)
+
+        self.status_left = ctk.CTkLabel(
+            self.status_bar,
+            text=f"PixLab Studio  •  {len(registry.all())} operasi siap",
+            font=FONTS["caption"],
+            text_color=COLORS["text_secondary"],
+        )
+        self.status_left.pack(side="left", padx=14)
+
+        self.status_right = ctk.CTkLabel(
+            self.status_bar,
+            text="Ctrl+O Buka  •  Ctrl+Z Undo  •  Ctrl+Y Redo  •  Ctrl+S Simpan",
+            font=FONTS["mono_small"],
+            text_color=COLORS["text_muted"],
+        )
+        self.status_right.pack(side="right", padx=14)
+
+        # Global keyboard shortcuts
+        self.bind_all("<Control-o>", lambda _e: self.open_image_dialog())
+        self.bind_all("<Control-z>", lambda _e: self.pages["workspace"]._do_undo())
+        self.bind_all("<Control-y>", lambda _e: self.pages["workspace"]._do_redo())
+        self.bind_all("<Control-s>", lambda _e: self.pages["workspace"]._save_image())
+
         self.navigate("dashboard")
+
+    def apply_theme(self, mode: str) -> None:
+        ctk.set_appearance_mode(mode)
+        self.sidebar.refresh_theme(mode)
+        if hasattr(self.pages["settings"], "theme_seg"):
+            self.pages["settings"].theme_seg.set(mode)
+        self.pages["workspace"].viewer.refresh()
+        self.pages["pipeline"].viewer.refresh()
+        self.pages["analysis"].refresh()
 
     def navigate(self, key: str) -> None:
         self.sidebar.set_active(key)
@@ -122,6 +165,9 @@ class ImageProcessingLabApp(ctk.CTk):
             self.processor.set_document(doc)
             self.pages["workspace"].refresh_from_processor()
             self.pages["dashboard"].refresh()
+            self.status_left.configure(
+                text=f"Aktif: {doc.filename} ({doc.width}×{doc.height} px, {doc.image_format})"
+            )
             return True
         except Exception as exc:
             messagebox.showerror("Gagal Memuat Gambar", str(exc))
