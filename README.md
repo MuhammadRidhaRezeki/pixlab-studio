@@ -36,17 +36,19 @@ Aplikasi desktop pengolahan citra digital berbasis **Python + CustomTkinter** �
 
 ## 🗂️ Kategori Operasi
 
-| # | Kategori | Operasi |
-|---|----------|---------|
-| 1 | Image Fundamentals | Grayscale & Histogram 256-Level |
-| 2 | Spatial Filtering | Mean, Median, Max, Min Filter |
-| 3 | Geometric Transformation | Zooming, Scaling, Rotation, Translation, Shearing, Normalisasi RGB |
-| 4 | Edge Detection | Perbandingan Sobel vs Prewitt |
-| 5 | Morphology | 7 Morfologi Grayscale & 5 Morfologi Biner |
-| 6 | Point Processing | Inverse, Brightness, Gamma Correction, Perbandingan Point Processing |
-| 7 | Frequency Domain (FFT) | Perbandingan Semua LPF & Perbandingan Semua HPF |
-| 8 | Segmentation | Otsu vs Renyi, Adaptive, Region Growing, Watershed, K-Means, GrabCut |
-| 9 | Object Detection & Region Analysis | Pemisahan Karakter Figure 4.9(a), Klasifikasi Ukuran Koin (Pertemuan 14) |
+| # | Kategori | Jumlah | Operasi |
+|---|----------|--------|---------|
+| 1 | Image Fundamentals | 1 | Grayscale & Histogram 256-Level |
+| 2 | Spatial Filtering | 4 | Mean, Median, Max, Min Filter |
+| 3 | Geometric Transformation | 6 | Zooming, Scaling, Rotation, Translation, Shearing, Normalisasi RGB |
+| 4 | Edge Detection | 1 | Perbandingan Sobel vs Prewitt |
+| 5 | Morphology | 12 | 7 Morfologi Grayscale & 5 Morfologi Biner |
+| 6 | Point Processing | 4 | Inverse, Brightness, Gamma Correction, Perbandingan Point Processing |
+| 7 | Frequency Domain (FFT) | 2 | Perbandingan Semua LPF & Perbandingan Semua HPF |
+| 8 | Segmentation | 6 | Otsu vs Renyi, Adaptive, Region Growing, Watershed, K-Means, GrabCut |
+| 9 | Object Detection & Region Analysis | 2 | Pemisahan Karakter Figure 4.9(a), Klasifikasi Ukuran Koin (Pertemuan 14) |
+
+Total **38 operasi** (1 + 4 + 6 + 1 + 12 + 4 + 2 + 6 + 2) — jumlah per kategori ini juga ditegaskan oleh unit test di `tests/test_all.py`.
 
 Daftar lengkap beserta parameter dan rumus setiap algoritma: **[DAFTAR_ALGORITMA.md](DAFTAR_ALGORITMA.md)**
 
@@ -71,6 +73,7 @@ pixlab-studio/
 ├── main.py                  # Entry point aplikasi
 ├── requirements.txt         # Daftar dependensi
 ├── algorithms/              # Implementasi operasi citra per kategori
+│   ├── __init__.py          # register_all_algorithms()
 │   ├── fundamentals.py
 │   ├── geometric.py
 │   ├── morphology.py
@@ -91,7 +94,7 @@ pixlab-studio/
 │   ├── export_manager.py
 │   └── models.py
 ├── ui/                      # Antarmuka CustomTkinter
-│   ├── pages/               # Dashboard, Workspace, Analysis, Pipeline, History, Settings & About
+│   ├── pages/               # Dashboard, All Operations, Workspace, Analysis, Pipeline, History, Settings & About
 │   ├── sidebar.py
 │   ├── parameter_panel.py
 │   ├── image_viewer.py
@@ -99,7 +102,8 @@ pixlab-studio/
 │   ├── theme.py
 │   └── widgets.py
 ├── samples/                 # Citra contoh (termasuk DICOM .dcm)
-└── tests/                   # Unit test
+└── tests/
+    └── test_all.py          # Unit test (registry, DICOM, pipeline, history, export)
 ```
 
 ## 🚀 Instalasi
@@ -109,8 +113,13 @@ pixlab-studio/
 ```bash
 git clone https://github.com/MuhammadRidhaRezeki/pixlab-studio.git
 cd pixlab-studio
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Dependensi yang terpasang (lihat `requirements.txt`): CustomTkinter, OpenCV, NumPy, Pillow, Matplotlib, SciPy, scikit-image, dan pydicom. Citra contoh sudah tersedia di `samples/`, jadi aplikasi bisa langsung dicoba tanpa menyiapkan citra sendiri — termasuk citra medis DICOM (`.dcm`).
 
 ## ▶️ Cara Menjalankan
 
@@ -124,11 +133,17 @@ python main.py
 python -m unittest discover -s tests -v
 ```
 
+Suite di `tests/test_all.py` mencakup: jumlah operasi per kategori (38 operasi, 9 kategori), loader DICOM, eksekusi bersih seluruh 38 algoritma terdaftar tanpa mengubah citra asli, deteksi 18 karakter pada Figure 4.9(a), pipeline + round-trip JSON, serta riwayat SQLite dan export (PNG/JPG/BMP/TIFF, comparison, histogram, CSV/JSON, laporan PDF).
+
 ## 📚 Dokumentasi
 
 - **[DAFTAR_FITUR.md](DAFTAR_FITUR.md)** — Daftar lengkap fitur aplikasi
 - **[DAFTAR_ALGORITMA.md](DAFTAR_ALGORITMA.md)** — Daftar algoritma, parameter, dan rumusnya
 - **[ARSITEKTUR_PROGRAM.md](ARSITEKTUR_PROGRAM.md)** — Arsitektur dan desain program
+
+## 📄 Lisensi
+
+Dirilis di bawah [Lisensi MIT](LICENSE).
 
 ## 👤 Author
 
