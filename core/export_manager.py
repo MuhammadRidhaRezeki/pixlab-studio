@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
@@ -11,7 +12,40 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 
 class ExportManager:
-    """Handles saving processed images, comparisons, histograms, and PDF reports."""
+    """Handles saving processed images, comparisons, histograms, history snapshots, and PDF reports."""
+
+    IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
+
+    @staticmethod
+    def save_history_snapshot(
+        image_rgb: np.ndarray,
+        operation_name: str,
+        app_dir: Optional[str | Path] = None,
+        filename: Optional[str] = None,
+    ) -> Path:
+        root = Path(app_dir) if app_dir is not None else Path(__file__).resolve().parent.parent
+        out_dir = root / "reports" / "history_images"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if filename is None:
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
+            slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", operation_name).strip("_").lower()[:40] or "image"
+            filename = f"{stamp}_{slug}.png"
+        return ExportManager.save_image(image_rgb, out_dir / filename)
+
+    @staticmethod
+    def resolve_record_image(rec: dict[str, Any], app_dir: Optional[str | Path] = None) -> Optional[Path]:
+        root = Path(app_dir) if app_dir is not None else Path(__file__).resolve().parent.parent
+        out_path = str(rec.get("output_path") or "").strip()
+        if out_path:
+            p = Path(out_path)
+            if p.is_file() and p.suffix.lower() in ExportManager.IMAGE_EXTS:
+                return p
+        rec_id = rec.get("id")
+        if rec_id is not None:
+            sidecar = root / "reports" / "history_images" / f"rec_{rec_id}.png"
+            if sidecar.is_file():
+                return sidecar
+        return None
 
     @staticmethod
     def save_image(image_rgb: np.ndarray, path: str | Path) -> Path:
@@ -155,5 +189,72 @@ class ExportManager:
 
             fig.text(0.06, 0.16, "\n".join(metric_lines), va="top", fontsize=8.5, family="monospace")
             pdf.savefig(fig)
+
+        return out
+
+    @staticmethod
+    def export_history_pdf(
+        path: str | Path,
+        records: list[dict[str, Any]],
+        app_dir: Optional[str | Path] = None,
+    ) -> Path:
+        out = Path(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        root = Path(app_dir) if app_dir is not None else Path(__file__).resolve().parent.parent
+
+        with PdfPages(str(out)) as pdf:
+            if not records:
+                fig = Figure(figsize=(8.27, 11.69), dpi=150)
+                fig.suptitle("PIXLAB STUDIO — OPERATION HISTORY REPORT", fontsize=14, fontweight="bold", y=0.95)
+                fig.text(0.5, 0.5, "Belum ada riwayat pemrosesan citra.", ha="center", va="center", fontsize=11)
+                pdf.savefig(fig)
+                return out
+
+            per_page = 3
+            total_pages = int(np.ceil(len(records) / per_page))
+            for page_idx in range(total_pages):
+                chunk = records[page_idx * per_page : (page_idx + 1) * per_page]
+                fig = Figure(figsize=(8.27, 11.69), dpi=150)
+                fig.suptitle(
+                    f"PIXLAB STUDIO — HISTORY REPORT (Hal {page_idx + 1}/{total_pages})",
+                    fontsize=13,
+                    fontweight="bold",
+                    y=0.97,
+                )
+
+                for slot, rec in enumerate(chunk):
+                    top_y = 0.90 - slot * 0.30
+                    meta_lines = [
+                        f"#{rec.get('id', '-')}  {rec.get('operation', '-')}",
+                        f"Tanggal : {rec.get('processed_at', '-')}   |   Status: {rec.get('status', '-')}",
+                        f"Gambar  : {rec.get('image_name', '-')}",
+                        f"Param   : {str(rec.get('parameters', ''))[:78]}",
+                    ]
+                    if rec.get("output_path"):
+                        meta_lines.append(f"Output  : {str(rec.get('output_path'))[:78]}")
+
+                    fig.text(
+                        0.06,
+                        top_y,
+                        "\n".join(meta_lines),
+                        va="top",
+                        fontsize=8.5,
+                        family="monospace",
+                    )
+
+                    ax = fig.add_axes([0.64, top_y - 0.22, 0.30, 0.22])
+                    img_path = ExportManager.resolve_record_image(rec, app_dir=root)
+                    if img_path is not None:
+                        try:
+                            with Image.open(img_path) as pil_img:
+                                arr = np.array(pil_img.convert("RGB"), dtype=np.uint8)
+                            ax.imshow(arr)
+                        except Exception:
+                            ax.text(0.5, 0.5, "Gagal muat\ngambar", ha="center", va="center", fontsize=8)
+                    else:
+                        ax.text(0.5, 0.5, "Tidak ada\npreview", ha="center", va="center", fontsize=8, color="#64748B")
+                    ax.axis("off")
+
+                pdf.savefig(fig)
 
         return out

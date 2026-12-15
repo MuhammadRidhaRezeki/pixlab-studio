@@ -351,10 +351,13 @@ class WorkspacePage(ctk.CTkFrame):
             self.app.processor.commit_result(res, self._selected_algo_id, params)
             self._preview_result = res
             spec = registry.get(self._selected_algo_id)
+            op_name = spec.name if spec else self._selected_algo_id
             doc = self.app.processor.document
-            if doc is not None and spec is not None:
-                self.app.history.add_record(doc.filename, spec.name, params, output_path="", status="Success")
+            if doc is not None:
+                snap = ExportManager.save_history_snapshot(res.image, op_name)
+                self.app.history.add_record(doc.filename, op_name, params, output_path=str(snap), status="Success")
             self.refresh_from_processor()
+            self.viewer.set_hint(f"Diterapkan & disimpan ke History: {op_name}")
             self.app.refresh_dashboard_and_history()
         except Exception as exc:
             messagebox.showerror("Error Pemrosesan", str(exc))
@@ -411,7 +414,12 @@ class WorkspacePage(ctk.CTkFrame):
         if not path:
             return
         spec = registry.get(self._selected_algo_id or "")
-        out = ExportManager.save_comparison(doc.original, proc, path, "Original", spec.name if spec else "Processed")
+        op_name = spec.name if spec else "Processed"
+        out = ExportManager.save_comparison(doc.original, proc, path, "Original", op_name)
+        self.app.history.add_record(
+            doc.filename, f"Compare: {op_name}", self.param_panel.get_params(), str(out), "Exported"
+        )
+        self.app.refresh_dashboard_and_history()
         messagebox.showinfo("Berhasil", f"Perbandingan berhasil disimpan:\n{out}")
 
     def _export_pdf(self) -> None:
@@ -426,13 +434,14 @@ class WorkspacePage(ctk.CTkFrame):
         if not path:
             return
         spec = registry.get(self._selected_algo_id or "")
+        op_name = spec.name if spec else "Image Processing"
         formula = spec.learning.rumus if (spec and spec.learning) else ""
         metrics = self._preview_result.metrics if self._preview_result else {}
         summary = self._preview_result.summary if self._preview_result else ""
         out = ExportManager.export_pdf_report(
             path,
             image_name=doc.filename,
-            operation_name=spec.name if spec else "Image Processing",
+            operation_name=op_name,
             original_rgb=doc.original,
             processed_rgb=proc,
             params=self.param_panel.get_params(),
@@ -440,4 +449,9 @@ class WorkspacePage(ctk.CTkFrame):
             formula=formula,
             summary=summary,
         )
+        rid = self.app.history.add_record(
+            doc.filename, f"PDF: {op_name}", self.param_panel.get_params(), str(out), "Exported"
+        )
+        ExportManager.save_history_snapshot(proc, op_name, filename=f"rec_{rid}.png")
+        self.app.refresh_dashboard_and_history()
         messagebox.showinfo("Berhasil", f"Laporan PDF berhasil dibuat:\n{out}")

@@ -114,9 +114,16 @@ class TestImageProcessingLab(unittest.TestCase):
             pdf_p = ExportManager.export_pdf_report(
                 tmp_dir / "report.pdf", "images.jpg", "Otsu", img, img, {"invert": False}, {"T": 128}, "sigma_B^2"
             )
+            snap_p = ExportManager.save_history_snapshot(img, "Otsu's Thresholding", app_dir=tmp_dir)
+            self.assertTrue(snap_p.is_file())
+            hm.add_record("images.jpg", "Otsu's Thresholding", {"invert": False}, output_path=str(snap_p), status="Success")
+            resolved_p = ExportManager.resolve_record_image(hm.get_all()[0], app_dir=tmp_dir)
+            self.assertEqual(resolved_p, snap_p)
+            hist_pdf_p = ExportManager.export_history_pdf(tmp_dir / "history_report.pdf", hm.get_all(), app_dir=tmp_dir)
             self.assertTrue(cmp_p.is_file())
             self.assertTrue(hist_p.is_file())
             self.assertTrue(pdf_p.is_file())
+            self.assertTrue(hist_pdf_p.is_file())
 
 
 if __name__ == "__main__":

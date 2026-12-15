@@ -4,6 +4,7 @@ from tkinter import filedialog, messagebox
 from typing import Any
 import customtkinter as ctk
 
+from core.export_manager import ExportManager
 from core.registry import registry
 from ui.image_viewer import ImageViewer
 from ui.theme import COLORS, FONTS, category_color
@@ -263,10 +264,12 @@ class PipelinePage(ctk.CTkFrame):
                 self.app.processor.commit_result(last_res, "pipeline", {"steps": [t[0] for t in trace]})
                 doc = self.app.processor.document
                 if doc is not None:
+                    snap = ExportManager.save_history_snapshot(final_img, f"pipeline_{len(trace)}_steps")
                     self.app.history.add_record(
                         doc.filename,
                         f"Pipeline ({len(trace)} steps)",
                         {"steps": [t[0] for t in trace]},
+                        output_path=str(snap),
                         status="Success",
                     )
                 self.app.refresh_dashboard_and_history()

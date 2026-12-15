@@ -121,14 +121,14 @@ class ImageProcessingLabApp(ctk.CTk):
                 ops_page = self.pages["all_operations"]
                 ops_page.cat_var.set(cats[idx])
                 ops_page.refresh_list()
-                ops_page.tkraise()
+                ops_page.lift()
             return
 
         if key == "all_operations":
             ops_page = self.pages["all_operations"]
             ops_page.cat_var.set("Semua Kategori")
             ops_page.refresh_list()
-            ops_page.tkraise()
+            ops_page.lift()
             return
 
         page = self.pages.get(key)
@@ -144,7 +144,7 @@ class ImageProcessingLabApp(ctk.CTk):
             page.refresh()
         elif key == "pipeline":
             page.refresh_steps()
-        page.tkraise()
+        page.lift()
 
     def open_image_dialog(self) -> None:
         path = filedialog.askopenfilename(
